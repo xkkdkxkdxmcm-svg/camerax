@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.CameraXPro" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:colorAccent">#00E5FF</item>
+    </style>
+</resources>
