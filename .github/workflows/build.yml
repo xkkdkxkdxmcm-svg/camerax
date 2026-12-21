@@ -1,0 +1,45 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+
+      - name: Java 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Android SDK kur
+        uses: android-actions/setup-android@v3
+
+      - name: MediaPipe modellerini indir (APK içine gömülecek)
+        run: |
+          mkdir -p app/src/main/assets
+          BASE=https://storage.googleapis.com/mediapipe-models
+          curl -fL --retry 3 -o app/src/main/assets/pose_landmarker_full.task $BASE/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task
+          curl -fL --retry 3 -o app/src/main/assets/face_landmarker.task $BASE/face_landmarker/face_landmarker/float16/latest/face_landmarker.task
+          curl -fL --retry 3 -o app/src/main/assets/hand_landmarker.task $BASE/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
+          ls -lh app/src/main/assets
+
+      - name: Gradle kur
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - name: APK derle
+        run: gradle assembleDebug --stacktrace
+
+      - name: APK yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: CameraX-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
